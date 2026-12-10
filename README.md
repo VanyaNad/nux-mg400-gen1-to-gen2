@@ -96,6 +96,10 @@ To go back: flash the old firmware, open the old QuickTone, import your backup.
 
 Notes on the file format are in [FORMAT.md](FORMAT.md), in case you want to dig in.
 
+## Saved your presets?
+
+If this helped, you can [buy me a coffee](https://buymeacoffee.com/vanyand). Totally optional, the converter stays free.
+
 ## Disclaimer
 
 Not affiliated with NUX / Cherub Technology. Back up your presets first. No warranty.
