@@ -36,6 +36,8 @@ Gen1 counts on past the slot's own list: CMP 8 is T SCREAMER (3 compressors, the
 EFX 28 is HARMONY (15 drives, then the modulations), MOD 18 is DIST UNO, RVB 13 is PHI DELAY.
 Gen2 sets bit `0x20` and uses the number inside the other list: CMP T SCREAMER is `0x25`.
 Copied as-is, Gen2 shows an unknown model there and the pedal plays the wrong effect.
+A delay in the RVB slot has only 3 params on Gen1. Gen2 reads a 4th one, SUBDIV, where 0 means 1/32,
+so fill it in (5 = dotted 1/8, the NUX default) or the delay rings.
 
 ## Embedded IR
 - A 44-byte WAV header (sometimes zeroed out), then 2048 float32 samples stored time-reversed.

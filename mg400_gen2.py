@@ -77,6 +77,11 @@ def base_block(blk):
         cnt = b[P + c]
         for j in range(cnt, cap):
             b[P + c + 1 + j] = 0
+    # A delay in the RVB slot came with 3 params on Gen1; Gen2 also reads SUBDIV, and 0 there is
+    # 1/32 (a metallic ring). Use the NUX default, dotted 1/8.
+    if b[8] & 0x20 and b[P + 58] < 4:
+        b[P + 58] = 4
+        b[P + 62] = 5
     b[P + 70:P + 73] = b'\x00\x00\x00'
     b[P + 73] = 3
     if b[92] == 0x03:

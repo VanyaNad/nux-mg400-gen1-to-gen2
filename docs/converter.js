@@ -28,6 +28,9 @@
     }
     for (let i = P; i < P + 70; i++) if (b[i] >= 0x80) b[i] &= 0x0F;
     for (const [c, cap] of SLOTS) for (let j = b[P + c]; j < cap; j++) b[P + c + 1 + j] = 0;
+    // A delay in the RVB slot came with 3 params on Gen1; Gen2 also reads SUBDIV, and 0 there is
+    // 1/32 (a metallic ring). Use the NUX default, dotted 1/8.
+    if ((b[8] & 0x20) && b[P + 58] < 4) { b[P + 58] = 4; b[P + 62] = 5; }
     b[P + 70] = b[P + 71] = b[P + 72] = 0;
     b[P + 73] = 3;
     if (b[92] === 0x03) b[92] = 0x0B;
