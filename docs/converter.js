@@ -5,6 +5,8 @@
   const P = 12;                                   // parameter region start inside a 140-byte block
   const SLOTS = [[3, 4], [8, 6], [15, 8], [24, 12], [37, 4], [42, 6], [49, 8], [58, 4], [63, 6]];
   const PL = 10;                                  // module index of the volume pedal
+  // Gen1 model count per module that can host another block type (CMP->EFX, EFX->MOD, MOD->EFX, RVB->DLY)
+  const GEN1_NATIVE = [[1, 3], [2, 15], [6, 14], [8, 6]];
   const IR_LEVEL = 78, PRESET_LEVEL = 88;         // 0..100 = -12..+12 dB
   const CMP = 1, IR = 9;
 
@@ -18,6 +20,12 @@
 
   function baseBlock(blk) {
     const b = Uint8Array.from(blk);
+    // Effects in another block's slot: Gen1 numbers them after the slot's own models,
+    // Gen2 numbers them inside the other list and sets bit 0x20.
+    for (const [m, native] of GEN1_NATIVE) {
+      const n = b[m] & 0x1F;
+      if (!(b[m] & 0x20) && n > native) b[m] = (b[m] & 0x40) | 0x20 | (n - native);
+    }
     for (let i = P; i < P + 70; i++) if (b[i] >= 0x80) b[i] &= 0x0F;
     for (const [c, cap] of SLOTS) for (let j = b[P + c]; j < cap; j++) b[P + c + 1 + j] = 0;
     b[P + 70] = b[P + 71] = b[P + 72] = 0;

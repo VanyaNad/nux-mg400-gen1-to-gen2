@@ -29,6 +29,14 @@ An AllPatch export is just records concatenated (128 records). Empty slots have 
 - `134..139` (Gen1 only): three 16-bit masks of the modules switched on in scenes 1/2/3.
 - Gen1 stores flags in the high nibble of parameter bytes (`0x80`+). Gen2 wants the low nibble only.
 
+## Effects in another block's slot
+
+CMP can hold an EFX model, EFX a MOD model, MOD an EFX model and RVB a DLY model.
+Gen1 counts on past the slot's own list: CMP 8 is T SCREAMER (3 compressors, then the drives),
+EFX 28 is HARMONY (15 drives, then the modulations), MOD 18 is DIST UNO, RVB 13 is PHI DELAY.
+Gen2 sets bit `0x20` and uses the number inside the other list: CMP T SCREAMER is `0x25`.
+Copied as-is, Gen2 shows an unknown model there and the pedal plays the wrong effect.
+
 ## Embedded IR
 - A 44-byte WAV header (sometimes zeroed out), then 2048 float32 samples stored time-reversed.
 - Gen2 files label the header 24-bit / 6144 bytes, but the payload is still 2048 float32 samples. Both labels work on Gen2.

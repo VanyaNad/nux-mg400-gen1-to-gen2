@@ -36,6 +36,8 @@ P = 12                       # parameter region start inside a 140-byte block
 SLOTS = [('CMP', 3, 4), ('EFX', 8, 6), ('AMP', 15, 8), ('EQ', 24, 12), ('GATE', 37, 4),
          ('MOD', 42, 6), ('DLY', 49, 8), ('RVB', 58, 4), ('IR', 63, 6)]
 PL = 10                      # module index of the volume pedal
+# Gen1 model count per module that can host another block type (CMP->EFX, EFX->MOD, MOD->EFX, RVB->DLY)
+GEN1_NATIVE = {1: 3, 2: 15, 6: 14, 8: 6}
 IR_LEVEL, PRESET_LEVEL = 78, 88   # byte offsets inside a block; 0..100 = -12..+12 dB
 
 
@@ -62,6 +64,12 @@ def preset_name(rec):
 # ---------- 1. layout ----------
 def base_block(blk):
     b = bytearray(blk)
+    # Effects in another block's slot (a drive in CMP, a harmony in EFX...). Gen1 numbers them after
+    # the slot's own models; Gen2 numbers them inside the other list and sets bit 0x20.
+    for m, native in GEN1_NATIVE.items():
+        n = b[m] & 0x1F
+        if not b[m] & 0x20 and n > native:
+            b[m] = (b[m] & 0x40) | 0x20 | (n - native)
     for i in range(P, P + 70):
         if b[i] >= 0x80:
             b[i] &= 0x0F
