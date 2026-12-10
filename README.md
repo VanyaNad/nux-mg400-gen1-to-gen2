@@ -4,6 +4,8 @@ Converts NUX MG-400 presets made on the old firmware (V2.x, "Gen1") so they work
 
 **Just want it to work? Use the [converter in your browser](https://vanyanad.github.io/nux-mg400-gen1-to-gen2/).** Drop your `.mg400patch` files in, download the converted ones, import them in QuickTone. Nothing to install, and your files never leave your computer.
 
+<a href="https://buymeacoffee.com/vanyand"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+
 ---
 
 I updated my MG-400 to V3.0.3 and most of my presets broke in one way or another. Some went silent after switching until I power-cycled the unit. Scenes switched but didn't change anything. The volume pedal did nothing. Everything was way too loud, and in headphones there was a crackle and a harsh, glassy top end even with the master turned down. If that sounds familiar, this might help.
