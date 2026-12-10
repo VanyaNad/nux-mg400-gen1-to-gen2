@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG-400 Gen1 → Gen2 preset converter</title>
+<meta name="description" content="Convert NUX MG-400 presets from the old firmware (V2.x) to Gen2 (V3.x). Runs in your browser, nothing is uploaded.">
+<style>
+  :root { --bg: #f6f5f2; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcdad4; --accent: #c4451c; --ok: #2f7d32; --warn: #a15c00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171716; --fg: #ecebe7; --muted: #9a9892; --line: #34332f; --accent: #ff7a4d; --ok: #6cc070; --warn: #e0a040; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 36px 20px; text-align: center; cursor: pointer; transition: border-color .15s; }
+  #drop.over, #drop:hover { border-color: var(--accent); }
+  #drop strong { display: block; font-size: 18px; margin-bottom: 4px; }
+  #drop span { color: var(--muted); font-size: 14px; }
+  input[type=file] { display: none; }
+  details { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  details label { display: block; margin: 8px 0; }
+  details input[type=number] { width: 70px; }
+  #out { margin-top: 28px; }
+  .file { margin-bottom: 22px; }
+  .file h2 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+  .err { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .warn { color: var(--warn); font-size: 13px; }
+  button { font: inherit; background: var(--fg); color: var(--bg); border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; margin-top: 12px; }
+  .steps { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 20px; font-size: 15px; }
+  .steps h3 { font-size: 16px; margin: 0 0 8px; }
+  .steps ol { padding-left: 20px; margin: 0 0 18px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MG-400 Gen1 → Gen2 preset converter</h1>
+  <p class="sub">For presets made on the old firmware (V2.x) that misbehave after updating to V3.x: no sound after switching, scenes that change nothing, a dead volume pedal, crackle in headphones. Your files stay on your computer; nothing is uploaded.</p>
+
+  <div id="drop" tabindex="0">
+    <strong>Drop .mg400patch files here</strong>
+    <span>or click to pick them. Single presets and "all presets" backups both work.</span>
+  </div>
+  <input id="pick" type="file" accept=".mg400patch" multiple>
+
+  <details>
+    <summary>Options</summary>
+    <label><input id="fix" type="checkbox" checked> Fix hot cab IRs (lower IR level, raise preset level to keep loudness)</label>
+    <label>IR peak target <input id="target" type="number" step="0.5" value="1"> dB</label>
+    <label>Preset level can go up to <input id="maxlvl" type="number" step="0.5" value="3"> dB</label>
+  </details>
+
+  <div id="out"></div>
+
+  <div class="steps">
+    <h3>Then</h3>
+    <ol>
+      <li>Open QuickTone 2.6 (the Gen2 version) with the MG-400 connected.</li>
+      <li>Click the import icon (the tray with a down arrow), pick one converted file, choose the slot, Import.</li>
+      <li>Repeat for each file. QuickTone 2.6 ignores old "all presets" files, so import them one at a time.</li>
+      <li>Play each preset: switch away and back, try all three scenes, the pedal, the heaviest scene.</li>
+    </ol>
+    <h3>Still crackles?</h3>
+    <p>If the list above marks a preset with "compressor after the cab", open it in QuickTone and drag the compressor to the start of the chain (right after the noise gate). That fixed the last stubborn presets here. Otherwise turn the amp's LEVEL down a bit and the preset level up by the same amount. More in the <a href="https://github.com/VanyaNad/nux-mg400-gen1-to-gen2#still-crackles">README</a>.</p>
+  </div>
+
+  <footer>
+    Unofficial, not affiliated with NUX / Cherub Technology. Keep a backup of your presets.
+    Source and the same converter as a Python script: <a href="https://github.com/VanyaNad/nux-mg400-gen1-to-gen2">github.com/VanyaNad/nux-mg400-gen1-to-gen2</a>.
+    Problems or a preset that didn't convert well: <a href="https://github.com/VanyaNad/nux-mg400-gen1-to-gen2/issues/new/choose">open an issue</a>.
+  </footer>
+</main>
+<script src="converter.js"></script>
+<script>
+  const drop = document.getElementById('drop'), pick = document.getElementById('pick'), out = document.getElementById('out');
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, attrs); e.append(...kids); return e; };
+  const db = x => (x >= 0 ? '+' : '') + x.toFixed(1) + ' dB';
+
+  function download(blob, name) {
+    const a = el('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  async function handle(files) {
+    out.textContent = '';
+    const opts = {
+      headroom: document.getElementById('fix').checked,
+      targetDb: parseFloat(document.getElementById('target').value) || 1,
+      maxLevelDb: parseFloat(document.getElementById('maxlvl').value) || 3,
+    };
+    const all = [];
+    for (const f of files) {
+      const box = el('div', { className: 'file' }, el('h2', { textContent: f.name }));
+      out.append(box);
+      const r = MG400.convert(new Uint8Array(await f.arrayBuffer()), opts);
+      if (r.error) { box.append(el('p', { className: 'err', textContent: r.error })); continue; }
+      if (!r.presets.length) { box.append(el('p', { className: 'err', textContent: 'no presets with a name in this file' })); continue; }
+      const t = el('table');
+      t.append(el('tr', {}, el('th', { textContent: 'Slot' }), el('th', { textContent: 'Preset' }), el('th', { textContent: 'Cab IR' }), el('th', { textContent: 'Level' }), el('th')));
+      for (const p of r.presets) {
+        const blob = new Blob([p.data], { type: 'application/octet-stream' });
+        const name = el('td', {}, p.name);
+        if (p.compAfterCab) name.append(el('div', { className: 'warn', textContent: 'compressor after the cab, see "Still crackles?" below' }));
+        t.append(el('tr', {},
+          el('td', { className: 'n', textContent: p.slot }), name,
+          el('td', { className: 'n', textContent: p.irCut ? `turned down ${p.irCut.toFixed(1)} dB` : 'ok' }),
+          el('td', { className: 'n', textContent: db(p.level) }),
+          el('td', {}, el('a', { href: '#', textContent: 'download', onclick: e => { e.preventDefault(); download(blob, p.file); } }))));
+        all.push({ name: p.file, data: p.data });
+      }
+      box.append(t);
+    }
+    if (all.length > 1) out.append(el('button', { textContent: `Download all ${all.length} as .zip`, onclick: () => download(MG400.zip(all), 'mg400-gen2-presets.zip') }));
+  }
+
+  drop.onclick = () => pick.click();
+  drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.click(); } };
+  pick.onchange = () => { if (pick.files.length) handle([...pick.files]); pick.value = ''; };
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handle([...e.dataTransfer.files]));
+</script>
+</body>
+</html>

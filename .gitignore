@@ -1,0 +1,7 @@
+# never commit presets, IRs or backups (may be paid content or personal)
+*.mg400patch
+*.wav
+*.bin
+__pycache__/
+.DS_Store
+.idea/
