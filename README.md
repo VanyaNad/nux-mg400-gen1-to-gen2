@@ -31,7 +31,9 @@ The second one is the cab IRs. A lot of third-party IRs (including ones in paid 
 
 It rebuilds each preset in the Gen2 layout. I worked out the rules by diffing NUX's own factory presets between V2.1.1 and V3.0.3: they ship the same 56 presets on both, so you can see exactly how they converted them. Knob values, amp/effect models and the embedded IR are left alone.
 
-Then, in every scene, it turns the cab level down so the IR peaks around +1 dB, and turns the preset level up by the same amount (max +3 dB) so the preset isn't quieter than before. Presets that were already very hot can come out a bit quieter.
+Then, in every scene, it turns the cab level down so the IR peaks around +1 dB. The preset level stays where the original had it. So converted presets come out quieter, just turn up the master volume on the pedal.
+
+I first had the converter raise the preset level to make up for the IR cut. Bad idea: that boost sits at the very end of the chain and clipped the output, and that was most of the crackle left on my presets. Putting the original level back fixed it.
 
 I tested it on my own unit (V2.1.1 → V3.0.3) with 15 presets. All of them had some of the problems above, and all of them work now. Gen2 amp models don't sound exactly like Gen1 though, so use your ears and tweak if needed.
 
@@ -55,7 +57,7 @@ What fixed it, in QuickTone:
 2. If it's still there, turn the amp's LEVEL down a bit (it's the third knob on most amps; NUX lowered it on its own presets when moving them to Gen2, none of theirs go above 93).
 3. If it's still there, pull back any big low-end boost in the EQ.
 
-After each step, raise the preset level (in the PL block) to get the loudness back. Remember Gen2 keeps settings **per scene**, so change all three scenes.
+First check the preset level in the PL block, though: if it's way above the original, bring it back down. Get the volume back with the master knob, not the preset level. Remember Gen2 keeps settings **per scene**, so change all three scenes.
 
 ## Command line
 
@@ -80,7 +82,7 @@ Options:
 - `--slots 1A,1B,2A-3D` only convert these slots
 - `--no-headroom` only fix the layout, don't touch IR/preset levels
 - `--target-db` IR peak target, default 1.0
-- `--max-level-db` max preset level boost, default 3.0
+- `--max-level-db N` raise the preset level to make up for the IR cut, up to N dB (off by default, not recommended)
 
 ## If you're still on the old firmware
 

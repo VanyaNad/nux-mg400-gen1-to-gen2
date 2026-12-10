@@ -13,8 +13,9 @@ Two fixes are applied:
    unused parameter slots cleared, level slot widened to 3 values, chain rotated.
 2. Headroom: user IRs often boost +9..+12 dB. Gen1 tolerated it; Gen2 clips inside the
    DSP (crackle, "glassy" sound, even at low master). In every scene the IR level is
-   lowered so the IR peak is about +1 dB, and the preset LEVEL is raised by the same
-   amount (capped at +3 dB, never lowered) so the preset keeps its loudness.
+   lowered so the IR peak is about +1 dB. The preset LEVEL is left as it was: raising it
+   to win the loudness back clipped the output and brought the crackle right back.
+   Turn up the pedal's master volume instead.
 
 Usage:
   python3 mg400_gen2.py OUT_DIR INPUT [INPUT ...]          convert
@@ -23,7 +24,8 @@ Options:
   --slots 1A,1B,2A-4D   only these slots (by the slot number stored in the file)
   --no-headroom         layout fix only
   --target-db 1.0       IR peak target in dB
-  --max-level-db 3.0    highest preset LEVEL the compensation may reach
+  --max-level-db N      raise the preset LEVEL to make up for the IR cut, up to N dB
+                        (off by default)
 """
 import argparse
 import math
@@ -146,8 +148,9 @@ def headroom(d, target, max_level):
     for s in range(3):
         o = 4 + s * 140
         d[o + IR_LEVEL] = db2b(b2db(d[o + IR_LEVEL]) - red)
-        v = b2db(d[o + PRESET_LEVEL])
-        d[o + PRESET_LEVEL] = db2b(max(v, min(v + red, max_level)))
+        if max_level is not None:
+            v = b2db(d[o + PRESET_LEVEL])
+            d[o + PRESET_LEVEL] = db2b(max(v, min(v + red, max_level)))
     return red
 
 
@@ -170,7 +173,7 @@ def main():
     ap.add_argument('--slots')
     ap.add_argument('--no-headroom', action='store_true')
     ap.add_argument('--target-db', type=float, default=1.0)
-    ap.add_argument('--max-level-db', type=float, default=3.0)
+    ap.add_argument('--max-level-db', type=float, default=None)
     ap.add_argument('paths', nargs='+')
     a = ap.parse_args()
     out = None if a.info else a.paths.pop(0)

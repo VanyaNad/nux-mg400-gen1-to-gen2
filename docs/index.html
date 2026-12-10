@@ -54,9 +54,9 @@
 
   <details>
     <summary>Options</summary>
-    <label><input id="fix" type="checkbox" checked> Fix hot cab IRs (lower IR level, raise preset level to keep loudness)</label>
+    <label><input id="fix" type="checkbox" checked> Fix hot cab IRs (lower the IR level)</label>
     <label>IR peak target <input id="target" type="number" step="0.5" value="1"> dB</label>
-    <label>Preset level can go up to <input id="maxlvl" type="number" step="0.5" value="3"> dB</label>
+    <label>Raise preset level to make up for it, up to <input id="maxlvl" type="number" step="0.5" placeholder="off"> dB (not recommended: it made my presets crackle)</label>
   </details>
 
   <div id="out"></div>
@@ -70,7 +70,7 @@
       <li>Play each preset: switch away and back, try all three scenes, the pedal, the heaviest scene.</li>
     </ol>
     <h3>Still crackles?</h3>
-    <p>If the list above marks a preset with "compressor after the cab", open it in QuickTone and drag the compressor to the start of the chain (right after the noise gate). That fixed the last stubborn presets here. Otherwise turn the amp's LEVEL down a bit and the preset level up by the same amount. More in the <a href="https://github.com/VanyaNad/nux-mg400-gen1-to-gen2#still-crackles">README</a>.</p>
+    <p>If the list above marks a preset with "compressor after the cab", open it in QuickTone and drag the compressor to the start of the chain (right after the noise gate). That fixed the last stubborn presets here. Otherwise turn the amp's LEVEL down a bit. Don't push the preset level up to get the volume back, use the master knob. More in the <a href="https://github.com/VanyaNad/nux-mg400-gen1-to-gen2#still-crackles">README</a>.</p>
   </div>
 
   <p class="coffee">Saved your presets? <a href="https://buymeacoffee.com/vanyand">Buy me a coffee</a> ☕</p>
@@ -98,7 +98,7 @@
     const opts = {
       headroom: document.getElementById('fix').checked,
       targetDb: parseFloat(document.getElementById('target').value) || 1,
-      maxLevelDb: parseFloat(document.getElementById('maxlvl').value) || 3,
+      maxLevelDb: document.getElementById('maxlvl').value === '' ? null : parseFloat(document.getElementById('maxlvl').value),
     };
     const all = [];
     for (const f of files) {

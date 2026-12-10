@@ -86,8 +86,10 @@
     for (let s = 0; s < 3; s++) {
       const o = 4 + s * 140;
       d[o + IR_LEVEL] = db2b(b2db(d[o + IR_LEVEL]) - red);
-      const v = b2db(d[o + PRESET_LEVEL]);
-      d[o + PRESET_LEVEL] = db2b(Math.max(v, Math.min(v + red, maxLevel)));
+      if (maxLevel !== null) {
+        const v = b2db(d[o + PRESET_LEVEL]);
+        d[o + PRESET_LEVEL] = db2b(Math.max(v, Math.min(v + red, maxLevel)));
+      }
     }
     return red;
   }
@@ -100,7 +102,7 @@
 
   // data: Uint8Array of a .mg400patch file. Returns { error } or { presets: [...] }.
   function convert(data, opts = {}) {
-    const target = opts.targetDb ?? 1.0, maxLevel = opts.maxLevelDb ?? 3.0, fix = opts.headroom ?? true;
+    const target = opts.targetDb ?? 1.0, maxLevel = opts.maxLevelDb ?? null, fix = opts.headroom ?? true;
     if (data.length % G1) {
       if (data.length % G2 === 0) return { error: 'already in the Gen2 format, nothing to convert' };
       return { error: `not an MG-400 preset file (unexpected size ${data.length} bytes)` };
